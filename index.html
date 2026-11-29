@@ -172,8 +172,12 @@
     border-radius:999px;
     padding:2px 9px;
   }
-  .group.warn{background:var(--soon-bg);}
+  .group.warn{background:var(--soon-bg);border-top-color:#f0b58b;font-size:17px;}
+  .group.warn span:first-child{color:#8a3005;}
   .group.warn .g-count{background:#c2410c;color:#fff;}
+  .group.now{background:var(--today-bg);border-top-color:#a9c6f2;font-size:17px;}
+  .group.now span:first-child{color:#0a4aa6;}
+  .group.now .g-count{background:var(--today);color:#fff;}
 
   /* ── item rows ── */
   .item{
@@ -265,7 +269,7 @@
     <div class="brand">주식회사 푸드피아 · 입고 확인용</div>
     <h1>새벽 배송 현황</h1>
     <div class="date">기준일 11/30 (월)</div>
-    <div class="updated">마지막 업데이트 2026-11-30 08:35 (KST)</div>
+    <div class="updated">마지막 업데이트 2026-11-30 08:40 (KST)</div>
   </header>
 
   <div class="summary">
@@ -398,13 +402,13 @@
     </div>
     <p class="sec-note">7시 전(새벽배송)과 오늘 중(일반 로켓배송)을 나눠서 확인하세요.</p>
 
-    <div class="group">
+    <div class="group warn">
       <span>[7시 전 도착 예정] 새벽배송</span>
       <span class="g-count">0건</span>
     </div>
     <p class="empty">오늘 새벽배송 물량은 <span>모두 도착 완료</span>입니다. (위 도착완료 8건)</p>
 
-    <div class="group">
+    <div class="group now">
       <span>[오늘 중 도착 예정] 로켓배송</span>
       <span class="g-count">7건</span>
     </div>
