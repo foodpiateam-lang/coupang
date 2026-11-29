@@ -248,6 +248,100 @@
   }
   .empty span{color:#0f7a34;}
 
+  /* ── search ── */
+  .searchbar{
+    padding:14px 14px 0;
+  }
+  .searchbox{
+    display:flex;
+    align-items:center;
+    background:#ffffff;
+    border:3px solid #0b3d2c;
+    border-radius:14px;
+    box-shadow:0 2px 0 rgba(11,61,44,.18);
+  }
+  .searchbox:focus-within{
+    border-color:#0f7a34;
+    box-shadow:0 0 0 4px #d9f2e2;
+  }
+  .searchbox input[type="search"]{
+    flex:1 1 auto;
+    min-width:0;
+    width:100%;
+    height:56px;
+    padding:0 10px 0 14px;
+    border:0;
+    background:transparent;
+    font-family:inherit;
+    font-size:18px;
+    font-weight:800;
+    color:#111111;
+    line-height:1.3;
+    outline:none;
+    appearance:none;
+    -webkit-appearance:none;
+  }
+  .searchbox input[type="search"]::placeholder{
+    font-size:17px;
+    font-weight:700;
+    color:#666666;
+    opacity:1;
+  }
+  .searchbox input[type="search"]::-webkit-search-cancel-button,
+  .searchbox input[type="search"]::-webkit-search-decoration{
+    -webkit-appearance:none;
+    appearance:none;
+    display:none;
+  }
+  .searchbox .clear{
+    display:none;
+    flex:0 0 auto;
+    height:44px;
+    margin:0 8px 0 0;
+    padding:0 12px;
+    border:2px solid #c2c2c2;
+    border-radius:10px;
+    background:#f2f2f2;
+    color:#1c1c1c;
+    font-family:inherit;
+    font-size:16px;
+    font-weight:800;
+    white-space:nowrap;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .searchbox .clear:active{background:#e2e2e2;}
+  .searchbox .clear.show{display:block;}
+  .q-status{
+    display:none;
+    margin:10px 2px 0;
+    font-size:18px;
+    font-weight:800;
+    color:#0b3d2c;
+  }
+  .q-status.show{display:block;}
+  .q-noresult{
+    display:none;
+    margin:14px 14px 0;
+    padding:30px 18px;
+    background:#ffffff;
+    border:3px dashed #b3261e;
+    border-radius:14px;
+    text-align:center;
+    font-size:23px;
+    font-weight:800;
+    line-height:1.45;
+    color:#b3261e;
+  }
+  .q-noresult.show{display:block;}
+  .q-noresult small{
+    display:block;
+    margin-top:10px;
+    font-size:16px;
+    font-weight:700;
+    color:#555555;
+  }
+
   footer{
     margin:18px 14px 0;
     padding:14px 16px;
@@ -269,7 +363,7 @@
     <div class="brand">주식회사 푸드피아 · 입고 확인용</div>
     <h1>새벽 배송 현황</h1>
     <div class="date">기준일 11/30 (월)</div>
-    <div class="updated">마지막 업데이트 2026-11-30 08:30 (KST)</div>
+    <div class="updated">마지막 업데이트 2026-11-30 08:45 (KST)</div>
   </header>
 
   <div class="summary">
@@ -285,9 +379,23 @@
     </div>
     <div class="card later">
       <div class="emoji">📅</div>
-      <div class="num">10<span class="unit">건</span></div>
+      <div class="num">9<span class="unit">건</span></div>
       <div class="label">내일 이후</div>
     </div>
+  </div>
+
+  <!-- ══════════ 품목 검색 ══════════ -->
+  <div class="searchbar" role="search">
+    <div class="searchbox">
+      <input id="q" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="품목명 검색" placeholder="🔍 품목명 검색 (예: 식빵, 치즈, 불고기)">
+      <button id="qClear" class="clear" type="button" aria-label="검색어 지우기">✕ 지우기</button>
+    </div>
+    <div id="qStatus" class="q-status" role="status" aria-live="polite"></div>
+  </div>
+
+  <div id="qNoResult" class="q-noresult" role="status" aria-live="polite">
+    일치하는 품목이 없습니다
+    <small>다른 낱말로 찾아보시거나, ✕ 지우기를 눌러 전체 목록을 보세요.</small>
   </div>
 
   <!-- ══════════ 1. 도착완료 ══════════ -->
@@ -496,24 +604,13 @@
   <section class="sec-later">
     <div class="sec-head">
       <h2>📅 내일 이후 도착 예정</h2>
-      <span class="count">10건</span>
+      <span class="count">9건</span>
     </div>
     <p class="sec-note">오늘 오는 물건이 아닙니다. 날짜별로 확인하세요.</p>
 
     <div class="group">
       <span>12/1 (화) 도착 예정</span>
-      <span class="g-count">9건</span>
-    </div>
-
-    <div class="item">
-      <div class="main">
-        <div class="name">스파클 스파클링 탄산수 플레인, 40개, 500ml</div>
-        <div class="meta">
-          <span class="tag rocket">로켓배송</span>
-          <span class="state">배송중</span>
-        </div>
-      </div>
-      <div class="qty">×1</div>
+      <span class="g-count">8건</span>
     </div>
 
     <div class="item">
@@ -635,5 +732,124 @@
   </footer>
 
 </div>
+
+<script>
+(function(){
+  var input   = document.getElementById('q');
+  var clearBtn= document.getElementById('qClear');
+  var statusEl= document.getElementById('qStatus');
+  var noRes   = document.getElementById('qNoResult');
+  if(!input || !clearBtn || !statusEl || !noRes) return;
+
+  function norm(s){
+    return (s || '').toLowerCase().replace(/[\s\u00a0\u200b\u200c\u200d\ufeff]+/g, '');
+  }
+
+  var secs = [];
+  [].forEach.call(document.querySelectorAll('section'), function(sec){
+    var groups = [];
+    var cur = null;
+    [].forEach.call(sec.children, function(el){
+      if(el.classList && el.classList.contains('group')){
+        cur = { el: el, items: [], gc: el.querySelector('.g-count'), gcText: '' };
+        if(cur.gc) cur.gcText = cur.gc.textContent;
+        groups.push(cur);
+      } else if(el.classList && el.classList.contains('item')){
+        if(!cur){ cur = { el: null, items: [], gc: null, gcText: '' }; groups.push(cur); }
+        var nm = el.querySelector('.name');
+        cur.items.push({ el: el, text: norm(nm ? nm.textContent : ''), shown: true });
+      }
+    });
+    var countEl = sec.querySelector('.sec-head .count');
+    secs.push({
+      el: sec,
+      groups: groups,
+      count: countEl,
+      countText: countEl ? countEl.textContent : '',
+      extras: [].slice.call(sec.querySelectorAll('.sec-note, .empty'))
+    });
+  });
+
+  function show(el, on){
+    if(!el) return;
+    if(on){ el.style.display = ''; }
+    else { el.style.display = 'none'; }
+  }
+
+  function resetAll(){
+    secs.forEach(function(sec){
+      show(sec.el, true);
+      sec.extras.forEach(function(x){ show(x, true); });
+      if(sec.count) sec.count.textContent = sec.countText;
+      sec.groups.forEach(function(g){
+        show(g.el, true);
+        if(g.gc) g.gc.textContent = g.gcText;
+        g.items.forEach(function(it){ it.shown = true; show(it.el, true); });
+      });
+    });
+    statusEl.className = 'q-status';
+    statusEl.textContent = '';
+    noRes.className = 'q-noresult';
+  }
+
+  function apply(){
+    var raw = input.value;
+    var toks = norm(raw) ? raw.toLowerCase().split(/[\s\u00a0\u200b\u200c\u200d\ufeff]+/).map(norm).filter(function(t){ return t.length > 0; }) : [];
+
+    if(raw.length > 0) clearBtn.classList.add('show');
+    else clearBtn.classList.remove('show');
+
+    if(toks.length === 0){ resetAll(); return; }
+
+    var total = 0;
+    secs.forEach(function(sec){
+      var secShown = 0;
+      sec.groups.forEach(function(g){
+        var shown = 0;
+        g.items.forEach(function(it){
+          var hit = true;
+          for(var i = 0; i < toks.length; i++){
+            if(it.text.indexOf(toks[i]) === -1){ hit = false; break; }
+          }
+          it.shown = hit;
+          show(it.el, hit);
+          if(hit) shown++;
+        });
+        secShown += shown;
+        show(g.el, shown > 0);
+        if(g.gc) g.gc.textContent = shown + '건';
+      });
+      sec.extras.forEach(function(x){ show(x, false); });
+      show(sec.el, secShown > 0);
+      if(sec.count) sec.count.textContent = secShown + '건';
+      total += secShown;
+    });
+
+    if(total > 0){
+      statusEl.textContent = '🔍 「' + raw.replace(/^\s+|\s+$/g, '') + '」 검색 결과 ' + total + '건';
+      statusEl.className = 'q-status show';
+      noRes.className = 'q-noresult';
+    } else {
+      statusEl.textContent = '';
+      statusEl.className = 'q-status';
+      noRes.className = 'q-noresult show';
+    }
+  }
+
+  input.addEventListener('input', apply, false);
+  input.addEventListener('search', apply, false);
+  input.addEventListener('change', apply, false);
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); apply(); }
+    if(e.key === 'Escape'){ input.value = ''; apply(); }
+  }, false);
+
+  clearBtn.addEventListener('click', function(){
+    input.value = '';
+    apply();
+    try{ input.focus(); }catch(err){}
+  }, false);
+})();
+</script>
 </body>
 </html>
